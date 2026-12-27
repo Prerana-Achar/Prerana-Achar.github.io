@@ -1,16 +1,16 @@
 <svg role="img" aria-labelledby="look-title look-description" xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
   <title id="look-title">Look Closely</title>
   <desc id="look-description">A walking route with three numbered pins beside a river.</desc>
-  <rect width="600" height="450" fill="#f1f5f0"/>
-  <path d="M120 -20C150 90 40 130 70 220S190 330 160 480" fill="none" stroke="#2b86a8" stroke-width="42" stroke-linecap="round"/>
-  <path d="M250 -10 470 460M190 330 620 200M330 160 620 60" fill="none" stroke="#d3ddd8" stroke-width="10"/>
-  <text x="372" y="112" text-anchor="middle" font-family="Arial, sans-serif" font-size="50" font-weight="700" letter-spacing="-2" fill="#10242e">Look Closely</text>
-  <path d="M215 300 355 235 480 325" fill="none" stroke="#dd3327" stroke-width="7" stroke-dasharray="2 17" stroke-linecap="round"/>
+  <rect width="600" height="450" fill="#0e1b22"/>
+  <path d="M120 -20C150 90 40 130 70 220S190 330 160 480" fill="none" stroke="#1f6582" stroke-width="42" stroke-linecap="round"/>
+  <path d="M250 -10 470 460M190 330 620 200M330 160 620 60" fill="none" stroke="#22363f" stroke-width="10"/>
+  <text x="372" y="112" text-anchor="middle" font-family="Arial, sans-serif" font-size="50" font-weight="700" letter-spacing="-2" fill="#eef6f8">Look Closely</text>
+  <path d="M215 300 355 235 480 325" fill="none" stroke="#ff6a5c" stroke-width="7" stroke-dasharray="2 17" stroke-linecap="round"/>
   <g fill="#dd3327" stroke="#fff" stroke-width="5">
     <path d="M215 242a27 27 0 0 0-27 27c0 19 27 43 27 43s27-24 27-43a27 27 0 0 0-27-27z"/>
     <path d="M355 177a27 27 0 0 0-27 27c0 19 27 43 27 43s27-24 27-43a27 27 0 0 0-27-27z"/>
     <path d="M480 267a27 27 0 0 0-27 27c0 19 27 43 27 43s27-24 27-43a27 27 0 0 0-27-27z"/>
   </g>
   <g font-family="Arial, sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#fff"><text x="215" y="278">1</text><text x="355" y="213">2</text><text x="480" y="303">3</text></g>
-  <text x="365" y="402" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#51666f">A walking game for Rome</text>
+  <text x="365" y="402" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#a9bfc8">A walking game for Rome</text>
 </svg>
