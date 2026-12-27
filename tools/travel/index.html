@@ -249,7 +249,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  case'next':if(S.run[S.i].r&&S.j<S.run[S.i].r.length-1)S.j++;else if(S.i<S.run.length-1){S.i++;S.j=0}else{go('end');break}go('play');break;
  case'again':S={...fresh(),seen:S.seen,sc:'pick'};go('pick');break;
  }});
-const boot=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.v===2&&(o.sc!=='play'||o.run.every(s=>s.b||(P(s.p)&&s.r.every(x=>Rd(s.p,x))))))S={...fresh(),...o};S.sel=S.sel.filter(P).slice(0,MAX);draw()};
+const boot=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.v===2){S={...fresh(),...o};/* a riddle that no longer exists is replaced, so a saved walk survives */S.run=S.run.filter(s=>s.b||P(s.p));S.run.forEach(s=>{if(s.r)s.r=s.r.map((x,i)=>Rd(s.p,x)?x:(usable(s.p,i).find(r=>!s.r.includes(r.id))||usable(s.p,i)[0]).id)});if(S.i>=S.run.length&&['play','end'].includes(S.sc)){S.sc='pick';S.run=[];S.i=S.j=0}}S.sel=S.sel.filter(P).slice(0,MAX);draw()};
 initMap();boot()
 }
 </script></body></html>
