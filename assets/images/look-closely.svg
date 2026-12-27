@@ -12,5 +12,5 @@
     <path d="M480 267a27 27 0 0 0-27 27c0 19 27 43 27 43s27-24 27-43a27 27 0 0 0-27-27z"/>
   </g>
   <g font-family="Arial, sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#fff"><text x="215" y="278">1</text><text x="355" y="213">2</text><text x="480" y="303">3</text></g>
-  <text x="365" y="402" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#a9bfc8">A walking game for 12 cities</text>
+  <text x="365" y="402" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#a9bfc8">A walking game for 18 cities</text>
 </svg>
