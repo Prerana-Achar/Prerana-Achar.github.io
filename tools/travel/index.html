@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Look Closely: Rome | A Walking Game</title>
+<meta name="description" content="Pick places in Rome on a map, plan a walk, and solve one riddle at each stop by looking at the real thing. Free, on your phone, with no sign-up.">
+<meta name="author" content="Prerana Achar">
+<link rel="canonical" href="https://prerana-achar.github.io/tools/travel/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Look Closely: Rome | A Walking Game">
+<meta property="og:description" content="Pick places in Rome on a map, plan a walk, and solve one riddle at each stop by looking at the real thing. Free, on your phone, with no sign-up.">
+<meta property="og:url" content="https://prerana-achar.github.io/tools/travel/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1b22);--ink:light-dark(#10242e,#eef6f8);--soft:light-dark(#51666f,#a9bfc8);--line:light-dark(#d5e0e4,#2b414b);--sea:light-dark(#2b86a8,#0c3a50);--land:light-dark(#f1f5f0,#28434e);--pin:#dd3327;--hot:light-dark(#bd2a1f,#ff8a7c);--pan:light-dark(#eaf4f8,#17303b);--win:light-dark(#e2f3ea,#143c31);--road:light-dark(#d3ddd8,#3b5a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,"Avenir Next","Segoe UI",sans-serif;font-weight:700;line-height:1.1;margin:0;letter-spacing:-.01em}
+p{margin:0 0 12px}button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:700;cursor:pointer}
+.go{background:var(--pin);border-color:var(--pin);color:#fff;width:100%;font-size:18px}
+button:disabled{opacity:.45}input,textarea,select{width:100%;min-height:50px;border:1.5px solid var(--soft);border-radius:12px;padding:8px 14px;background:var(--bg);font-size:17px}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}a{color:var(--hot);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#map{position:relative;height:50vh;min-height:300px;background:var(--sea);z-index:0;font:inherit}
+.leaflet-container a.leaflet-control-zoom-in,.leaflet-container a.leaflet-control-zoom-out{background:var(--bg);color:var(--ink);width:40px;height:40px;line-height:38px;border-color:var(--line)}
+.leaflet-control-attribution{background:#0000!important;color:var(--soft)!important;font-size:13px!important}.leaflet-control-attribution a{color:inherit!important}
+.pin{display:block;position:relative;width:30px;height:30px}.pin i{position:absolute;inset:0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ink);border:2.5px solid var(--bg);box-shadow:0 2px 6px #0005}.pin b{position:absolute;inset:0;display:grid;place-items:center;color:var(--bg);font:800 14px Figtree,sans-serif}
+.pin.on i{background:var(--pin);border-color:#fff}.pin.on b{color:#fff}.pin b:empty::after{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}.pin.big{width:44px;height:44px}.pin.big i{background:var(--pin);border-color:#fff}
+.pin span{position:absolute;left:50%;top:-25px;transform:translateX(-50%);white-space:nowrap;background:var(--bg);color:var(--ink);border-radius:7px;padding:1px 8px;font:700 13px/1.5 Figtree,sans-serif;box-shadow:0 1px 4px #0004}.pin.hide span{display:none}.pin.off{opacity:.28}.pin.t b{font-size:12px;letter-spacing:-.02em}.far .pin.t:not(.on) i{inset:2px!important}.far .pin.t b{font-size:11px}.legm{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--pin);color:#fff;border-radius:20px;padding:1px 8px;font:800 12.5px/1.5 Figtree,sans-serif;pointer-events:none}.so{background:var(--pan);border-radius:16px;padding:14px 16px;margin:0 0 18px}.so h2{font-size:19px;margin-bottom:6px}.so ol{list-style:none;margin:0;padding:0}.so li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center;font-weight:600}.so li i{font-style:normal;font-weight:800;font-size:14px;width:24px;height:24px;border-radius:50%;background:var(--pin);color:#fff;display:grid;place-items:center}.so .w{color:var(--soft);font-size:15px;font-weight:600;padding:1px 0}.so .w::before{content:'';justify-self:center;height:20px;border-left:2.5px dotted var(--pin)}.so .w.long{color:var(--hot)}.so p{margin:12px 0 0;font-weight:700}.so .seg{margin:6px 0 0}.so .seg button{padding:6px 13px;min-height:44px;font-size:16px}.row small.wk{color:var(--ink);font-weight:700}.far .pin:not(.on):not(.big) i{inset:6px}.far .pin:not(.on):not(.big) b:empty::after{width:6px;height:6px}
+.lab{white-space:nowrap;font:600 13px Figtree,sans-serif;color:var(--soft);font-style:italic}
+.wrap{max-width:720px;margin:auto;padding:22px 18px 120px}
+.wrap>h1{font-size:36px;margin-bottom:8px}.lead{color:var(--soft);font-size:18px;margin-bottom:18px}
+.area{font-size:22px;margin:24px 0 8px}.rows{list-style:none;padding:0;margin:0}.rows li{border-top:1px solid var(--line)}.rows li:last-child{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;border:0;border-radius:0;padding:12px 2px;font-weight:400;background:none}
+.row b{display:block;font:600 19px/1.200 Outfit,sans-serif}.row small{display:block;color:var(--soft);font-size:15px;line-height:1.350;margin-top:2px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;font-weight:800;font-size:15px}.sel .dot{background:var(--pin);border-color:var(--pin);color:#fff}
+.tag{font-size:13.5px;font-weight:700;color:var(--soft);white-space:nowrap}
+.dock{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom));z-index:900}.dock div{max-width:684px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.dock .go{width:auto}.dock p{margin:0;font-weight:700;line-height:1.250}.dock small{color:var(--soft);font-weight:500;display:block}
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 6px}.search .go{width:auto}
+.plan{list-style:none;margin:16px 0;padding:0}.plan>li{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center}.plan .brk{background:var(--pan);border-color:transparent}.plan .add{border:0;padding:4px 0;display:block}.plan .add button{width:100%;border-style:dashed;min-height:42px;color:var(--soft);font-size:15.5px}.plan .leg{border:0;padding:5px 0 5px 28px;color:var(--soft);font-size:15px;display:block}
+.plan b{font:600 18px/1.200 Outfit,sans-serif;display:block}.mv{display:flex;gap:4px}.mv button{min-height:44px;width:44px;padding:0}
+label.in{display:flex;gap:9px;align-items:center;font-size:15.5px;font-weight:600;margin-top:7px;min-height:32px}label.in input{width:22px;height:22px;min-height:0;accent-color:var(--pin);flex:none}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.eat{background:var(--pan);border-radius:16px;padding:16px 18px;margin:18px 0}.eat h2{font-size:21px;margin-bottom:4px}
+.bar{display:flex;gap:4px;margin-bottom:14px}.bar i{flex:1;height:5px;border-radius:3px;background:#ffffff4d}.bar .d{background:#fff}
+.head{background:var(--sea);color:#fff;padding:16px 18px 20px}.head div{max-width:684px;margin:auto}.head h1{font-size:34px}.head p{margin:0 0 4px;font-weight:600}
+.play{max-width:720px;margin:auto;padding:16px 18px 60px}.type{display:inline-block;color:var(--hot);font-weight:800;font-size:16px;margin:14px 0 4px}.play h2{font-size:29px;margin-bottom:12px}
+.role{background:var(--pan);border-radius:14px;padding:13px 16px;margin-bottom:14px;font-weight:600}.ask{font:600 23px/1.260 Outfit,sans-serif;margin:16px 0}.play h3{font-size:17px;margin:0 0 3px}
+.opts{display:grid;gap:8px;margin:14px 0}.opts button{text-align:start;line-height:1.300}.msg{min-height:26px;font-weight:700;margin:10px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.win{background:var(--win);border-radius:16px;padding:16px 18px;margin:16px 0}.play .win h2{font-size:22px;margin-bottom:8px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{font-weight:700;padding:12px 0;min-height:48px;cursor:pointer}
+.th{display:block;font-weight:700;margin:16px 0 10px}.th textarea{font-weight:400;margin-top:6px;min-height:92px}.clue{border-left:4px solid var(--sea);padding:2px 0 2px 14px;margin:14px 0}.clue b{display:block;font-size:15px;color:var(--soft)}.stone{background:var(--pan);border-radius:16px;padding:12px;margin:14px 0 8px;text-align:center}.stone button{border:0;background:none;min-height:42px;padding:4px 7px;font:600 18px/1.2 Outfit,sans-serif;letter-spacing:.05em;border-radius:8px}.stone button.on{background:var(--ink);color:var(--bg)}#gl{min-height:54px;margin:0 0 4px}#gl b{margin-right:6px;letter-spacing:.04em}.finds button{display:block;width:100%;text-align:start;margin-bottom:8px;font-weight:600;line-height:1.3}.finds button.ok{background:var(--win);border-color:transparent}.finds small{display:block;font-size:16px;margin-top:3px;font-weight:700}.win blockquote{margin:0 0 12px;padding:0;white-space:pre-wrap}.win blockquote b{display:block;font-size:15px;color:var(--soft)}.gap{display:inline-block;min-width:86px;min-height:34px;padding:0 10px;border-radius:9px;border:2px dashed var(--soft);margin:2px;line-height:1.500}.gap.cur{border:2px solid var(--pin)}.gap.ok{border:2px solid var(--sea);background:var(--win)}
+.bank{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.bank button{padding:6px 13px;min-height:44px}
+.fig{width:100%;display:block;border-radius:14px;background:var(--pan)}.fig .z{cursor:pointer}.fig .z .hit{fill:transparent}.fig .z:hover .hit{fill:#dd332733}
+.lines button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;text-align:start;width:100%;font-weight:600;line-height:1.300;margin-bottom:7px}.lines .cur{border-color:var(--pin)}.lines i{font-style:normal;font-weight:800;color:var(--hot)}
+.pairs label{display:block;font-weight:600;margin:0 0 12px}.pairs select{margin-top:6px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0}dt{font-weight:800}dd{margin:0}.q{color:var(--soft);font-size:15px}
+.wts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.wts button{padding:4px;line-height:1.100}.wts small{display:block;font-weight:500;font-size:13px}.wts .L{background:var(--sea);color:#fff}.wts .R{background:var(--pin);color:#fff}#beam{transition:transform .9s cubic-bezier(.3,1.5,.5,1);transform-origin:150px 40px}
+.jr{list-style:none;padding:0;margin:16px 0}.jr li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}.jr b{font:600 19px/1.200 Outfit,sans-serif}.jr small{display:block;color:var(--soft);font-size:15px}
+body.nomap #map{display:none}
+@media(min-width:920px){body:not(.nomap){display:grid;grid-template-columns:minmax(0,1.250fr) minmax(400px,1fr)}#map{height:100vh;position:sticky;top:0}body:not(.nomap) .dock{left:auto;width:44.400%}}
+</style>
+<div id="map" aria-label="Map"></div>
+<main id="app"><div class="wrap"><h1>Where are you going?</h1><p class="lead">Pick a city and the places you want to see. At each one you get a riddle that only the real thing can answer.</p></div></main>
+<script src="vendor/leaflet/leaflet.js"></script><script src="land.js"></script><script src="data.js"></script>
+<script>
+{
+const rom=s=>{const v={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let t=0;[...s].forEach((c,i)=>{t+=v[c]<(v[s[i+1]]||0)?-v[c]:v[c]});return t};
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=q}}return d[b.length]};
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const C={s:'#f3d3a4',d:'#d49a62',k:'#1b2440',w:'#fff6e8',g:'#8d93a8'};
+const ART={arch:`<svg class="fig" viewBox="0 0 320 250" role="group" aria-label="Simple drawing of the arch"><g fill="${C.s}"><path d="M20 240V92h280v148zM36 92V24h248v68z"/></g><path fill="${C.d}" d="M16 86h288v9H16z"/><path fill="${C.k}" d="M124 240V150a36 36 0 0 1 72 0v90zM44 240v-52a20 20 0 0 1 40 0v52zM236 240v-52a20 20 0 0 1 40 0v52z"/><path fill="${C.w}" d="M112 34h96v44h-96z"/><path stroke="${C.d}" stroke-width="3" d="M122 46h76M122 56h76M122 66h52"/><g fill="${C.w}">${[26,100,212,286].map(x=>`<path d="M${x} 95h8v145h-8z"/>`).join('')}</g>
+<g class="z" data-z="p" role="button" tabindex="0" aria-label="Figures standing on top of the columns">${[30,104,216,290].map(x=>`<g fill="${C.g}"><circle cx="${x}" cy="44" r="6"/><path d="M${x-8} 86c0-22 2-34 8-36 6 2 8 14 8 36z"/></g><path class="hit" d="M${x-14} 32h28v56h-28z"/>`).join('')}<text x="30" y="24" class="b"></text></g>
+<g class="z" data-z="m" role="button" tabindex="0" aria-label="Round pictures">${[50,78,242,270].map(x=>`<circle cx="${x}" cy="121" r="12" fill="${C.d}"/><circle cx="${x}" cy="118" r="3.500" fill="${C.w}"/><path fill="${C.w}" d="M${x-4} 129c0-6 2-8 4-8s4 2 4 8z"/>`).join('')}<path class="hit" d="M36 107h56v28H36zM228 107h56v28h-56z"/><text x="64" y="125" class="b"></text></g>
+<g class="z" data-z="v" role="button" tabindex="0" aria-label="Figures above the big opening"><path fill="${C.w}" d="M118 122c6-10 14-14 26-16l-4 6c-6 4-12 8-16 18zM202 122c-6-10-14-14-26-16l4 6c6 4 12 8 16 18z"/><path class="hit" d="M112 98h96v30h-96z"/><text x="160" y="116" class="b"></text></g>
+<g class="z" data-z="r" role="button" tabindex="0" aria-label="Figures above the small openings"><path fill="${C.w}" d="M40 172c6-10 14-14 24-14s18 4 24 14l-8-2c-10-8-22-8-32 0zM232 172c6-10 14-14 24-14s18 4 24 14l-8-2c-10-8-22-8-32 0z"/><path class="hit" d="M36 148h56v26H36zM228 148h56v26h-56z"/><text x="64" y="168" class="b"></text></g><path fill="${C.d}" d="M38 138h52v8H38zM230 138h52v8h-52z"/></svg>`};
+
+/* ---------- state ---------- */
+const MAX=10; /* with up to 10 places, a third riddle of one type is almost never needed; the plan says so when it is */
+const KEY='look-closely',fresh=()=>({v:2,sc:'home',area:'all',lim:0,sel:[],man:0,ins:{},eat:null,br:{},run:[],i:0,j:0,done:{},h:{},th:{},tr:{},rev:{},msg:'',seen:{},tmp:{}});let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const P=id=>PLACES.find(p=>p.id===id),Rd=(p,r)=>P(p).R.find(x=>x.id===r),live=p=>p.R.filter(r=>!r.hold&&r.ease>=3);
+const mins=(a,b)=>{a=P(a);b=P(b);return Math.max(2,Math.round(Math.hypot((a.lat-b.lat)*111200,(a.lon-b.lon)*82800)*1.3/75))};
+/* nearest chosen place to p, and the minutes from it */
+const near=id=>S.sel.filter(x=>x!==id).map(x=>({f:x,m:mins(x,id)})).sort((a,b)=>a.m-b.m)[0];const legs=o=>o.slice(1).map((x,i)=>mins(o[i],x));
+const total=o=>o.slice(1).reduce((t,x,i)=>t+mins(o[i],x),0);
+/* shortest open route, exact */
+const best=ids=>{const n=ids.length;if(n<3)return ids;const D=ids.map(a=>ids.map(b=>a===b?0:mins(a,b))),F=1<<n,c=new Float32Array(F*n).fill(1e9),q=new Int8Array(F*n).fill(-1);for(let i=0;i<n;i++)c[(1<<i)*n+i]=0;for(let m=1;m<F;m++)for(let i=0;i<n;i++){const b=c[m*n+i];if(b>=1e9)continue;for(let j=0;j<n;j++)if(!(m>>j&1)){const v=b+D[i][j],k=(m|1<<j)*n+j;if(v<c[k]){c[k]=v;q[k]=i}}}
+ let m=F-1,e=0;for(let i=1;i<n;i++)if(c[m*n+i]<c[m*n+e])e=i;const o=[];while(e>=0){o.push(ids[e]);const p=q[m*n+e];m^=1<<e;e=p}return o};
+/* ---------- riddle picker ----------
+   One riddle per place (plus one inside, if chosen). Each typed game should appear once.
+   A second one of a type is used only when nothing else fits, and never a third. "other" has no type limit. */
+const usable=(p,inn)=>live(P(p)).filter(r=>!!r.inn===!!inn);
+const cost=(rs,seen,jit={})=>{const c={};let v=0;rs.forEach((r,i)=>{if(r.t!=='other'){c[r.t]=(c[r.t]||0)+1;if(c[r.t]===2)v+=1000;if(c[r.t]>2)v+=100000}if(i&&rs[i-1].t===r.t&&r.t!=='other')v+=300;v+=(5-r.ease)*2+(jit[r.id]||0);if(seen[r.id])v+=30});return v};
+const plan=(sel,ins,seen={})=>{const slots=[];sel.forEach(p=>{slots.push([p,usable(p,0)]);if(ins[p]&&usable(p,1).length)slots.push([p,usable(p,1)])});let B=null,bc=1e12;const jit={};slots.forEach(([,o])=>o.forEach(r=>jit[r.id]=Math.random()*12));
+ for(let t=0;t<140;t++){const a=slots.map(([,o])=>o[Math.random()*o.length|0]);let c=cost(a,seen,jit),go=1;while(go){go=0;for(let i=0;i<a.length;i++)for(const r of slots[i][1]){const old=a[i];if(r===old)continue;a[i]=r;const n=cost(a,seen,jit);if(n<c){c=n;go=1}else a[i]=old}}if(c<bc){bc=c;B=a.slice()}}
+ const run=[];slots.forEach(([p],i)=>{const l=run[run.length-1];l&&l.p===p?l.r.push(B[i].id):run.push({p,r:[B[i].id]})});return run};
+/* ---------- map ---------- */
+let M=null,pins=null,line=null,mode='';const css=n=>getComputedStyle(document.body).getPropertyValue(n),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const paint=n=>{const d=document.createElement('i');d.style.color=`var(${n})`;document.body.append(d);const c=getComputedStyle(d).color;d.remove();return c};
+let layers=[];
+function initMap(){if(!self.L)return;M=L.map('map',{zoomSnap:.25,minZoom:1,maxZoom:18,attributionControl:false,zoomControl:false,worldCopyJump:true});L.control.zoom({position:'bottomright'}).addTo(M);
+ const land=L.polygon(LAND.map(r=>[r]),{stroke:false,fillOpacity:1,interactive:false}).addTo(M);
+ const w=[[[41.9185,12.4735],[41.9145,12.4712],[41.9117,12.4713],[41.9085,12.4722],[41.9053,12.4735],[41.9035,12.4732],[41.9022,12.4717],[41.9017,12.469],[41.9018,12.4664],[41.9008,12.4642],[41.899,12.464],[41.8965,12.4659],[41.8943,12.4688],[41.8924,12.4707],[41.8915,12.4745],[41.8905,12.4775],[41.8885,12.4795],[41.8862,12.4785],[41.8838,12.4757],[41.88,12.4765],[41.876,12.4755],[41.871,12.474]]].map(a=>L.polyline(a,{weight:15,lineCap:'round',lineJoin:'round',interactive:false,smoothFactor:0}));
+ const st=[[[41.8962,12.4823],[41.9107,12.4764]],[[41.8955,12.4835],[41.8905,12.4915]],[[41.8993,12.4872],[41.909,12.5009]],[[41.9023,12.4953],[41.8965,12.487]],[[41.906,12.4835],[41.9039,12.4882],[41.8993,12.4967]],[[41.9005,12.5005],[41.8932,12.4877]],[[41.8968,12.499],[41.8868,12.505]],[[41.9,12.503],[41.8945,12.5085],[41.8918,12.5145]],[[41.9023,12.4655],[41.9022,12.4583]]].map(a=>L.polyline(a,{weight:4,interactive:false}));
+ const lb=[['Tiber',41.9075,12.4712],['Via del Corso',41.9042,12.4796],['Vatican City',41.9025,12.4583],['Trastevere',41.8893,12.4703],['Porta del Popolo',41.9113,12.4763],['Circus Maximus',41.8861,12.4852]].map(([t,a,b])=>L.marker([a,b],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="lab">${t}</span>`,iconSize:[0,0]})}));
+ const city=L.layerGroup([...st,...w,...lb]);const col=()=>{land.setStyle({fillColor:paint('--land')});w.forEach(x=>x.setStyle({color:paint('--sea')}));st.forEach(x=>x.setStyle({color:paint('--road')}))};col();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',col);new MutationObserver(col).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ pins=L.layerGroup().addTo(M);line=L.polyline([],{color:'#dd3327',weight:4,dashArray:'2 9',lineCap:'round',interactive:false}).addTo(M);
+ const lod=()=>{const z=M.getZoom()>11;z?city.addTo(M):city.remove();$('#map').classList.toggle('far',z&&M.getZoom()<13.6)};M.on('zoomend',()=>{lod();fitLabels()});M.on('moveend',fitLabels);M.setView([34,14],1.5,{animate:false});lod()}
+const mk=(ll,h,cls,fn,t,alt=t)=>{const s=cls.includes('big')?44:30,m=L.marker(ll,{title:alt,alt,riseOnHover:true,zIndexOffset:cls.includes('on')?500:0,icon:L.divIcon({className:'',html:`<span class="pin ${cls}"><i></i><b>${h}</b><span>${t}</span></span>`,iconSize:[s,s],iconAnchor:[s/2,s*1.18]})}).addTo(pins);if(fn)m.on('click',fn);return m};
+function fitLabels(){const L0=[];const hit=(a,b)=>!(a.right<b.left+1||a.left>b.right-1||a.bottom<b.top||a.top>b.bottom);const el=$$('#map .pin').sort((a,b)=>b.classList.contains('on')-a.classList.contains('on'));const heads=el.map(e=>[e,$('i',e).getBoundingClientRect()]);el.forEach(e=>e.classList.remove('hide'));const on=heads.filter(([e])=>e.classList.contains('on'));$$('#map .legm').forEach(e=>{const r=e.getBoundingClientRect(),bad=L0.some(x=>hit(x,r))||on.some(([,x])=>hit({left:x.left+3,right:x.right-3,top:x.top+3,bottom:x.bottom-3},r));e.style.visibility=bad?'hidden':'';if(!bad)L0.push(r)});el.forEach(e=>{const r=$('span',e).getBoundingClientRect();if(L0.some(x=>hit(x,r))||heads.some(([o,x])=>o!==e&&hit({left:x.left+5,right:x.right-5,top:x.top+5,bottom:x.bottom-5},r)))e.classList.add('hide');else L0.push(r)});const mr=$('#map').getBoundingClientRect();$$('#map .lab').forEach(e=>{e.style.visibility='';const r=e.getBoundingClientRect();e.style.visibility=r.left<mr.left||r.right>mr.right||L0.some(x=>hit(x,r))||heads.some(([,x])=>hit(x,r))?'hidden':''})}
+const RB=()=>L.latLngBounds(PLACES.filter(p=>!S.area||S.area==='all'||p.a===S.area).map(p=>[p.lat,p.lon]));
+function drawPins(){if(!M)return;pins.clearLayers();line.setLatLngs([]);if(S.sc==='home'){mk([41.9,12.49],'','big on',()=>go('pick'),'Rome')}else{PLACES.forEach(p=>{const k=S.sel.indexOf(p.id);if(S.sc==='plan'&&k<0)return;const w=k<0&&near(p.id);mk([p.lat,p.lon],k>=0?k+1:w?w.m+'′':'',k>=0?'on':w?'t'+(S.lim&&w.m>S.lim?' off':''):'',S.sc==='pick'?()=>toggle(p.id):null,p.n,w?`${p.n}, ${w.m} min walk from ${P(w.f).n}`:p.n)});if(S.sel.length>1){line.setLatLngs(S.sel.map(i=>[P(i).lat,P(i).lon]));legs(S.sel).forEach((m,i)=>{const a=P(S.sel[i]),b=P(S.sel[i+1]);L.marker([(a.lat+b.lat)/2,(a.lon+b.lon)/2],{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'',html:`<span class="legm">${m} min</span>`,iconSize:[0,0]})}).addTo(pins)})}}setTimeout(fitLabels,30)}
+function moveMap(){const on=['home','pick','plan'].includes(S.sc);document.body.classList.toggle('nomap',!on);if(!M||!on)return;M.invalidateSize({animate:false});if(mode!==S.sc){const o={padding:[64,48],animate:!calm&&!!mode,duration:1.3};if(S.sc==='home')M.setView([34,14],1.5,{animate:false});else if(S.sc==='pick'){if(mode==='home')M.flyToBounds(RB(),o);else M.fitBounds(RB(),{padding:[64,48],animate:false})}else if(S.sel.length)M.fitBounds(L.latLngBounds(S.sel.map(i=>[P(i).lat,P(i).lon])).pad(.12),{padding:[64,48],maxZoom:16,animate:false})}mode=S.sc}
+/* ---------- screens ---------- */
+const top0=()=>scrollTo(0,0);
+function home(){const n=PLACES.reduce((t,p)=>t+live(p).length,0);app.innerHTML=`<div class="wrap"><h1>Where are you going?</h1><p class="lead">Pick a city and the places you want to see. At each one you get a riddle that only the real thing can answer.</p>
+ <form class="search"><input id="city" list="cities" autocomplete="off" aria-label="City" placeholder="Type a city"><datalist id="cities"><option>Rome</option></datalist><button class="go">Go</button></form><p class="msg" role="status"></p>
+ <ul class="rows"><li><button class="row" id="rome"><span class="dot" style="background:var(--pin);border-color:var(--pin)"></span><span><b>Rome, Italy</b><small>${PLACES.length} places, ${n} riddles</small></span><span class="tag">Ready to play</span></button></li></ul><p class="q" style="margin-top:14px">Rome is the first city. Your walk is saved on this phone, so you can stop and come back.</p><p class="q">Made by <a href="../../">Prerana Achar</a></p></div>`}
+const EASY={all:['column','capitol','argentina','minerva','pantheon'],t:['wall','angeli','vittoria','moses','maggiore'],a:['column','capitol','forum','colosseum','arch'],o:['steps','trevi','ignazio','pantheon','navona'],r:['peter','castel','trastevere','bocca']};
+function pick(){const o=S.sel,ar=S.area||'all',lim=S.lim||0,lg=legs(o),ok=p=>!lim||!o.length||o.includes(p.id)||near(p.id).m<=lim,vis=PLACES.filter(p=>(ar==='all'||p.a===ar)&&ok(p)),row=p=>{const k=o.indexOf(p.id);return `<li><button class="row ${k>=0?'sel':''}" data-p="${p.id}" aria-pressed="${k>=0}"><span class="dot">${k>=0?k+1:''}</span><span><b>${p.n}</b><small>${p.one}</small>${k<0&&o.length?`<small class="wk">${near(p.id).m} min walk from ${P(near(p.id).f).n}</small>`:''}</span><span class="tag">${p.tkt?'Ticket':p.R.some(r=>r.inn)?'Free outside':'Free'}</span></button></li>`};app.innerHTML=`<div class="wrap"><h1>Places in Rome</h1>${o.length?`<section class="so"><h2>Your walk so far</h2><ol>${o.map((id,i)=>`<li><i>${i+1}</i>${P(id).n}</li>${i<lg.length?`<li class="w${lim&&lg[i]>lim?' long':''}">about ${lg[i]} min walk</li>`:''}`).join('')}</ol><p>How far to the next place, at most?</p><div class="seg" role="group" aria-label="Longest walk">${[0,5,10,15].map(x=>`<button data-lim="${x}" class="${lim===x?'on':''}" aria-pressed="${lim===x}">${x?`${x} min`:'Any'}</button>`).join('')}</div></section>`:`<p class="lead">Choose up to ${MAX}, from the pins or the list. After your first one, every other pin shows the minutes on foot.</p>`}${S.run.length?'<p><button id="back" style="width:100%">Back to our game</button></p>':''}
+ <div class="seg" role="group" aria-label="Area">${[['all','All of Rome'],...Object.entries(AREAS)].map(([k,t])=>`<button data-ar="${k}" class="${ar===k?'on':''}" aria-pressed="${ar===k}">${t}</button>`).join('')}</div>
+ ${o.length?'<p class="q" style="margin:0">Each time is from the closest place you’ve chosen. Times are estimates at an easy pace.</p>':''}${Object.entries(AREAS).filter(([k])=>vis.some(p=>p.a===k)).map(([k,t])=>`<h2 class="area">${t}</h2><ul class="rows">${vis.filter(p=>p.a===k).map(row).join('')}</ul>`).join('')}${lim&&o.length&&!vis.some(p=>!o.includes(p.id))?`<p style="margin-top:16px"><b>Nothing else here within ${lim} minutes.</b> Try a longer walk${ar==='all'?'':' or another area'}.</p>`:''}
+ <p style="margin-top:16px"><button id="sug" style="width:100%">${ar==='all'?'Suggest an easy afternoon':'Suggest an easy walk here'}</button></p><p class="q"><button id="hm">Choose another city</button></p></div>
+ ${o.length?`<div class="dock"><div><p>${o.length} ${o.length===1?'place':'places'}<small>${o.length>1?`about ${total(o)} min of walking${o.length>2?`, longest ${Math.max(...lg)}`:''}`:'add more, or carry on'}</small></p><button class="go" id="toplan">Plan the route</button></div></div>`:''}`}
+const KIND=['Lunch','Coffee','Snack','Dinner'];
+const third=()=>{const c={};plan(S.sel,S.ins).forEach(s=>s.r.forEach(x=>{const t=Rd(s.p,x).t;if(t!=='other')c[t]=(c[t]||0)+1}));return Object.keys(c).find(t=>c[t]>2)};
+function planS(){const o=S.sel,tt=third();app.innerHTML=`<div class="wrap"><h1>Your route</h1><p class="lead">${o.length} ${o.length===1?'place':'places'}${o.length>1?`, about ${total(o)} minutes of walking plus time to look`:''}. Move things around until it suits you.</p>
+${tt?`<p><b>One thing:</b> these places give you three “${TYPES[tt]}” riddles. Change one place if you want more variety.</p>`:''}
+ <section class="eat"><h2>Stopping for food or coffee?</h2><p class="q" style="margin:0">You can also decide on the day.</p><div class="seg" style="margin-bottom:0"><button data-eat="1" class="${S.eat===1?'on':''}">Yes, add a stop</button><button data-eat="0" class="${S.eat===0?'on':''}">Not planned</button></div></section>
+ <ol class="plan">${o.map((id,i)=>{const p=P(id),b=S.br[id];return `<li><span class="dot" style="background:var(--pin);border-color:var(--pin);color:#fff">${i+1}</span><div><b>${p.n}</b>${p.tkt||p.tip?`<small class="q">${p.tkt?p.paid:p.tip}</small>`:''}${p.R.some(r=>r.inn)?`<label class="in"><input type="checkbox" data-in="${id}" ${S.ins[id]?'checked':''}>We’re going inside (ticket)</label>`:''}</div><div class="mv"><button data-up="${i}" aria-label="Move ${p.n} up" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Move ${p.n} down" ${i<o.length-1?'':'disabled'}>↓</button></div></li>
+ ${b&&S.eat?`<li class="brk" style="margin-top:8px"><div style="grid-column:1/-1"><b>Break after ${p.n}</b><div class="seg">${KIND.map(k=>`<button data-k="${id}|${k}" class="${b.t===k?'on':''}">${k}</button>`).join('')}</div><input data-nm="${id}" id="nm-${id}" value="${esc(b.n||'')}" autocomplete="off" aria-label="Where will you stop?" placeholder="Name of the place (optional)"><button data-rm="${id}" style="margin-top:8px">Remove this stop</button></div></li>`:S.eat?`<li class="add"><button data-add="${id}">Add a stop for food or coffee here</button></li>`:''}
+ ${i<o.length-1?`<li class="leg">${mins(id,o[i+1])} min walk</li>`:''}`}).join('')}</ol>
+ ${o.length>2&&S.man?'<p><button id="short" style="width:100%">Use the shortest order</button></p>':''}<button class="go" id="make">Start the walk</button><p style="margin-top:10px"><button id="topick" style="width:100%">Change places</button></p><p class="q">Tickets and opening times can change, so check them before you go. The map is simplified: use the directions link at each stop.</p></div>`}
+const cur=()=>{const s=S.run[S.i];return{s,p:P(s.p),r:Rd(s.p,s.r[S.j]),k:s.p+'.'+s.r[S.j]}};
+const dir=q=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+encodeURIComponent(q);
+const bars=dn=>`<div class="bar">${S.run.map((_,i)=>`<i class="${i<S.i||(i===S.i&&dn)?'d':''}"></i>`).join('')}</div>`;
+const nxt=()=>S.run.slice(S.i+1).find(x=>x.p),lastP=()=>{for(let i=S.i-1;i>=0;i--)if(S.run[i].p)return S.run[i].p};
+function rest(){const b=S.run[S.i].b,n=nxt(),l=lastP();app.innerHTML=`<header class="head"><div>${bars(1)}<p>${b.t}</p><h1>${esc(b.n)||'Take a break'}</h1></div></header><div class="play">
+ ${b.n?`<p style="margin-top:14px"><a target="_blank" rel="noopener" href="${esc(dir(b.n+', Roma'))}">Walking directions to ${esc(b.n)}</a></p>`:'<p style="margin-top:14px">Stop wherever looks good. Nothing here is timed.</p>'}
+ ${n?`<div class="role">When you’re ready, your next stop is <b>${P(n.p).n}</b>${l?`, ${mins(l,n.p)} minutes from ${P(l).n}`:''}.</div>`:'<div class="role">That was the last place. Enjoy it.</div>'}
+ <details id="tb"><summary>Something for the table, if you feel like it</summary><p>It’s 390 BC. Brennus and his Gauls have taken Rome, and will leave for a thousand pounds of gold. At the weighing, one of his weights is <b>false</b>.</p><p>Eight weights look the same, and one is too <b>heavy</b>. You get <b>two weighings</b>. Find a method that always works.</p><div id="sc"></div></details>
+ <button class="go" id="next" style="margin-top:20px">${S.i<S.run.length-1?'We’re ready to go on':'Finish and see our journal'}</button></div>`;
+ const t=()=>scale($('#sc'),'',0,()=>{$('#sc').innerHTML='<div class="win"><b>Caught.</b> What you leave off the scale tells you as much as what you put on it. When the Romans complained, Brennus threw his sword on the scale too, and said <i>Vae victis</i>: woe to the conquered.</div>'});t()}
+const area=(l,ph,k,b)=>`<label class="th">${l}<textarea id="th" placeholder="${ph}">${esc(S.th[k]||'')}</textarea></label><button class="go" id="try">${b}</button>`;
+const gaps=(r,k,all)=>{let i=-1;return r.text.replace(/\[(.+?)\]/g,(_,w)=>{i++;return all?`<b>${w}</b>`:(S.rev[k]||[]).includes(i)?`<span class="gap ok">${w}</span>`:`<button class="gap" data-v="${i}" aria-label="Gap ${i+1}, tap to check">${i+1}</button>`})};
+function widget(r,k){
+ if(r.kind==='theory')return area('Our theory','Talk first. Then write what you think, and why.',k,'Check our theory');
+ if(r.kind==='type')return `<form class="search" id="ty" style="margin-top:14px"><input id="ans" autocomplete="off" spellcheck="false" aria-label="Your answer" placeholder="Our answer" value="${esc(S.th[k]||'')}"><button class="go">Check</button></form>`;
+ if(r.kind==='open')return `<button class="go" id="show" style="margin:10px 0">We’ve decided. What’s the real story?</button>`;
+ if(r.kind==='translate')return `<p class="q" style="margin:14px 0 0">Read it out loud from the stone first. Then tap a word to see what it means.</p><div class="stone">${r.lines.map(l=>`<div>${l.split('|').map(w=>{const i=w.indexOf(':');return `<button data-w="${w.slice(0,i)}|${w.slice(i+1)}">${w.slice(0,i)}</button>`}).join('')}</div>`).join('')}</div><p id="gl" role="status"></p>${area('Our translation','Put the words together in your own way.',k,'Check our translation')}`;
+ if(r.kind==='find'){const v=S.rev[k]||[];return `<div class="finds" style="margin-top:14px">${r.m.map((m,i)=>v.includes(i)?`<button class="ok" disabled style="opacity:1">${m[0]}<small>${m[1]}</small></button>`:`<button data-v="${i}">${m[0]}</button>`).join('')}</div>${v.length===r.m.length?'<button class="go" id="show">That’s all of them</button>':''}`}
+ if(r.kind==='story')return `<p style="line-height:2.5;margin-top:14px">${gaps(r,k)}</p>${(S.rev[k]||[]).length===r.text.split('[').length-1?'<button class="go" id="show">The story is complete</button>':''}`;
+ return '<div id="ma"></div>'}
+const solved=(r,k)=>{const t=(S.th[k]||'').trim(),mine=t&&['theory','translate'].includes(r.kind)?`<blockquote><b>What you wrote</b>${esc(t)}</blockquote>`:'';
+ if(r.kind==='translate')return mine+`<blockquote><b>The whole inscription</b>${r.full}</blockquote>`;
+ if(r.kind==='find')return `<p>${r.m.map(m=>`${m[0]}<br><b>${m[1]}</b>`).join('<br>')}</p>`;
+ if(r.kind==='story')return `<p>${gaps(r,k,1)}</p>`;return mine};
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const miss=(k,m)=>{S.tr[k]=(S.tr[k]||0)+1;S.msg=m;save();const y=scrollY;play();scrollTo(0,y);$('.msg').scrollIntoView({block:'nearest'})};
+/* their own words are checked against patterns; when nothing fits, say so honestly and never call a theory stupid */
+function attempt(){const{r,k}=cur(),v=plain($('#th').value);if(v.length<2){say('Write a few words first. A wild guess is fine.');return}
+ if(r.kind==='translate'){const got=r.ideas.filter(([,p])=>new RegExp(p).test(v)),no=r.ideas.filter(x=>!got.includes(x));return no.length?miss(k,`${got.length?`You’ve got: ${got.map(x=>x[0]).join(', ')}. `:''}Still missing: ${no.map(x=>x[0]).join(', ')}.`):win(k)}
+ const half=(r.n||[]).find(([p])=>new RegExp(p).test(v));if(half)return miss(k,half[1]);
+ if(r.k.every(p=>new RegExp(p).test(v)))return win(k);
+ miss(k,(S.tr[k]||0)<1?'That isn’t what we’re after, or we didn’t understand you. What did you see that made you think so? Look once more.':'Still not it, or we still don’t understand you. Try other words, or take a clue.')}
+
+function play(){if(S.run[S.i].b)return rest();const{s,p,r,k}=cur(),dn=S.done[k],h=S.h[k]||0,prev=lastP(),al=usable(p.id,r.inn).length>1,pl=S.run.filter(x=>x.p);
+ app.innerHTML=`<header class="head"><div>${bars(dn)}<p>Stop ${pl.indexOf(s)+1} of ${pl.length}${S.j?', now inside':''}</p><h1>${p.n}</h1></div></header>
+ <div class="play">${S.j?'':`<p>${prev?`About ${mins(prev,p.id)} minutes on foot from ${P(prev).n}. `:''}<a target="_blank" rel="noopener" href="${esc(dir(p.id==='colosseum'&&r.id!=='morning'?'Colosseo, Roma':p.q))}">Walking directions</a>${p.tip?`<br><span class="q">${p.tip}</span>`:''}</p>`}
+ <h2 style="margin-top:16px">${r.h}</h2>${r.role?`<div class="role">${r.role}</div>`:''}<h3>Where you are</h3><p>${r.set}</p><p class="ask">${r.ask}</p>${r.go?`<p>${r.go}</p>`:''}
+ ${dn?`<div class="win"><span class="type" style="margin:0">${TYPES[r.t]}</span><h2>${r.ans||'The real story'}</h2>${solved(r,k)}<p style="margin:0">${r.win}</p></div>
+  ${S.j===s.r.length-1?p.facts.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join(''):''}
+  <button class="go" id="next" style="margin-top:18px">${S.j<s.r.length-1?'Next: inside':S.i<S.run.length-1?(S.run[S.i+1].b?`Time for ${S.run[S.i+1].b.t==='Break'?'a break':S.run[S.i+1].b.t.toLowerCase()}`:`On to ${P(S.run[S.i+1].p).n}`):'Finish and see our journal'}</button>${S.j===s.r.length-1&&S.i<S.run.length-1&&!S.run[S.i+1].b?'<p style="margin-top:8px"><button id="brk" style="width:100%">Take a food or coffee break first</button></p>':''}`
+ :`${widget(r,k)}<p class="msg" role="status">${S.msg||''}</p>${r.c.slice(0,h).map((x,i)=>`<p class="clue"><b>Clue ${i+1}</b>${x}</p>`).join('')}
+  ${h<r.c.length?`<p style="margin-top:14px"><button id="hint" style="width:100%">${h?'One more clue':'We’ve had a go. Give us a clue'}</button></p>`:''}${h||S.tr[k]||(S.rev[k]||[]).length?`<p style="margin-top:8px"><button id="show" style="width:100%">Tell us the answer</button></p>`:''}${al?'<p style="margin-top:8px"><button id="swap" style="width:100%">Swap for a different riddle here</button></p>':''}`}
+ <p class="q" style="margin-top:22px"><button id="quit">Change our route</button></p></div>`;
+ S.msg='';if($('#ma'))match(r,k)}
+const win=k=>{S.done[k]=1;S.seen[k.split('.')[1]]=1;save();play();$('.win').scrollIntoView({block:'center',behavior:'smooth'})};
+const say=m=>$('.msg').textContent=m;
+function match(r,k){let c=0;const g=Array(r.m.length).fill('');const show=()=>{$('#ma').innerHTML=`<div class="lines">${r.m.map((m,i)=>`<button data-l="${i}" class="${i===c?'cur':''}"><i>${i+1}</i><span>${m[0]}${g[i]?`<br><small>${r.zones[g[i]]}</small>`:''}</span></button>`).join('')}</div>${ART[r.art]}<button class="go" id="chk" style="margin-top:10px" ${g.every(Boolean)?'':'disabled'}>Check</button>`;
+  $$('#ma .z').forEach(z=>{const i=g.indexOf(z.dataset.z),t=$('.b',z);if(i>=0){t.textContent=i+1;t.setAttribute('style','font:800 20px Mulish,sans-serif;text-anchor:middle;fill:#d92d32;stroke:#fff;stroke-width:5px;paint-order:stroke')}})};
+ const put=z=>{const o=g.indexOf(z);if(o>=0)g[o]='';g[c]=z;const n=g.findIndex(x=>!x);if(n>=0)c=n;show()};
+ $('#ma').onclick=e=>{const z=e.target.closest('.z'),b=e.target.closest('button');e.stopPropagation();if(z)return put(z.dataset.z);if(!b)return;if(b.dataset.l){c=+b.dataset.l;show()}if(b.id==='chk'){const n=r.m.filter((m,i)=>m[1]===g[i]).length;n===r.m.length?win(k):say(`${n} of ${r.m.length} right. Look up again.`)}};
+ $('#ma').onkeydown=e=>{const z=e.target.closest('.z');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();put(z.dataset.z)}};show()}
+
+function scale(el,key,hard,done){
+ const N=hard?12:8,W=hard?3:2,R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+ const all=()=>R.slice(0,N).flatMap((_,i)=>hard?[[i,1],[i,-1]]:[[i,1]]);
+ let hy=all(),pos=Array(N).fill(''),log=[],used=0,tilt=0,acc=null;
+ const out=(h,p)=>{const s=p[h[0]];return s===''?0:(s==='L'?-1:1)*h[1]};
+ const show=m=>{el.innerHTML=`<svg viewBox="0 0 300 130" width="100%" role="img" aria-label="Balance scale"><path d="M146 40h8v74h26v8h-60v-8h26z" fill="var(--soft)"/><g id="beam" style="transform:rotate(${tilt*9}deg)"><rect x="40" y="36" width="220" height="7" rx="3" fill="var(--ink)"/><path d="M50 43 28 82h44zM250 43l-22 39h44z" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M20 82h60q-6 16-30 16t-30-16z" fill="var(--sea)"/><path d="M220 82h60q-6 16-30 16t-30-16z" fill="var(--pin)"/></g><circle cx="150" cy="40" r="7" fill="var(--pin)"/></svg>
+ <p>${used<W?`Weighings left: <b>${W-used}</b>. Tap a weight to put it on the left, tap again for the right, again to take it off.`:hard?'No weighings left. Tap the false weight, then say what is wrong with it.':'No weighings left. <b>Tap the weight you accuse.</b>'}</p>
+ <div class="wts">${pos.map((p,i)=>`<button data-w="${i}" class="${p}" ${acc===i?'style="outline:3px solid var(--sea)"':''}>${R[i]}<small>${p==='L'?'left':p==='R'?'right':'off'}</small></button>`).join('')}</div>
+ ${log.map((l,i)=>`<p>${i+1}. ${l}</p>`).join('')}
+ ${used<W?'<button class="go" data-do="weigh">Weigh</button>':hard&&acc!==null?'<div class="two"><button data-do="heavy">Too heavy</button><button data-do="light">Too light</button></div>':''}
+ <p style="margin-top:10px"><b>${m||''}</b></p>${used||m?'<button data-do="reset">Start the weighing again</button>':''}`};
+ const reset=m=>{hy=all();pos.fill('');log=[];used=0;tilt=0;acc=null;show(m)};
+ const judge=(i,s)=>{const me=hy.find(h=>h[0]===i&&h[1]===s);
+  if(hy.length===1&&me){if(hard){show('Woe to the Gauls. You just solved one of the hardest classic weighing puzzles.');return}if(done)return done();return win(key)}
+  const o=hy.find(h=>h!==me)||hy[0];show(`Brennus laughs. It was ${R[o[0]]}${hard?(o[1]>0?', too heavy':', too light'):''}. ${hy.length>1?`Your weighings still left ${hy.length} possibilities, so you were guessing.`:''}`)};
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+  if(b.dataset.w!==undefined){const i=+b.dataset.w;if(used<W){pos[i]={'':'L',L:'R',R:''}[pos[i]];tilt=0;show()}else if(hard){acc=i;show()}else judge(i,1)}
+  const d=b.dataset.do;if(d==='reset')reset();if(d==='heavy')judge(acc,1);if(d==='light')judge(acc,-1);
+  if(d==='weigh'){const L=R.filter((_,i)=>pos[i]==='L'),Q=R.filter((_,i)=>pos[i]==='R');if(!L.length||L.length!==Q.length)return show('Put the same number on each side, and at least one.');
+   const g={'-1':[],0:[],1:[]};hy.forEach(h=>g[out(h,pos)].push(h));const k=[0,-1,1].sort((a,c)=>g[c].length-g[a].length)[0];hy=g[k];tilt=k;used++;
+   log.push(`${L.join(', ')} against ${Q.join(', ')}: ${k===0?'level':k<0?'left side sinks':'right side sinks'}`);const t0=tilt;tilt=0;show();requestAnimationFrame(()=>requestAnimationFrame(()=>{tilt=t0;const bm=$('#beam',el);if(bm)bm.style.transform=`rotate(${tilt*9}deg)`}));if(used<W)pos.fill('')&&setTimeout(()=>{$$('.wts button',el).forEach(x=>{x.className='';$('small',x).textContent='off'})},1200)}};
+ show()}
+function end(){const pl=S.run.filter(x=>x.p);app.innerHTML=`<div class="wrap"><h1>Your journal</h1><p class="lead">${pl.length} ${pl.length===1?'place':'places'}, properly looked at.</p><ol class="jr">${pl.map((s,i)=>`<li><span class="dot" style="background:var(--pin);border-color:var(--pin);color:#fff">${i+1}</span><div><b>${P(s.p).n}</b>${s.r.map(x=>`<small>${Rd(s.p,x).h}</small>`).join('')}</div></li>`).join('')}</ol>
+ <button id="again" style="width:100%">Plan another walk</button></div>`}
+function draw(){({home,pick,plan:planS,play,end})[S.sc]();moveMap();if(['home','pick','plan'].includes(S.sc))drawPins()}
+const go=sc=>{S.sc=sc;save();draw();top0()};
+const nm=s=>{let t=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\b(the|a|an|ad|times|time|years|year)\b/g,' ').replace(/\s+/g,' ').trim();const c=t.replace(/ /g,'');if(/^[ivxlcdm]+$/.test(c))return String(rom(c.toUpperCase()));return({one:'1',two:'2',three:'3',third:'3',thrice:'3'})[c]||t};
+const hit=(v,k)=>v===String(k)||(!/^\d+$/.test(k)&&(String(k).length>3&&(' '+v+' ').includes(' '+k+' ')||String(k).length>4&&lev(v,String(k))<=(k.length>7?2:1)));
+app.addEventListener('submit',e=>{e.preventDefault();if($('#city')){const v=nm($('#city').value);if(/^(rom[ae]|rome italy|roma italia)$/.test(v))return go('pick');return say(v?'Only Rome is ready for now.':'Type a city, or tap Rome below.')}
+ const{r,k}=cur(),v=nm($('#ans').value);if(!v)return;if(r.a.some(x=>hit(v,x)))return win(k);for(const x in r.near||{})if(hit(v,x))return miss(k,r.near[x]);miss(k,'Not that. Have another look at the real thing.')});
+app.addEventListener('input',e=>{if(e.target.id==='th'||e.target.id==='ans'){S.th[cur().k]=e.target.value.slice(0,1500);save()}
+});
+app.addEventListener('change',e=>{const d=e.target.dataset.in;if(d){S.ins[d]=e.target.checked;save()}});
+app.addEventListener('input',e=>{const d=e.target.dataset.nm;if(d){S.br[d].n=e.target.value.slice(0,80);save()}});
+const toggle=id=>{const i=S.sel.indexOf(id);if(i<0&&S.sel.length>=MAX){const p=$('.dock p');p.setAttribute('role','status');p.innerHTML=`${MAX} is the most for one walk<small>Take one off to add another</small>`;return}i>=0?S.sel.splice(i,1):S.sel.push(id);if(!S.man)S.sel=best(S.sel);if(!S.sel.length)S.man=0;save();const at=()=>{const e=$(`[data-p="${id}"]`);return e?e.getBoundingClientRect().top:null},y=scrollY,a=at(),seen=a!==null&&a<innerHeight&&a>0;draw();scrollTo(0,y);if(seen&&y>0){const b=at();if(b!==null)scrollTo(0,scrollY+b-a)}};
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,y=scrollY,re=()=>{save();draw();scrollTo(0,y)};
+ const mv=(i,j)=>{[S.sel[i],S.sel[j]]=[S.sel[j],S.sel[i]];S.man=1;re()};
+ if(d.p)toggle(d.p);if(d.up)mv(+d.up,+d.up-1);if(d.dn)mv(+d.dn,+d.dn+1);
+ if(d.lim){S.lim=+d.lim;re();if(M){const v=PLACES.filter(p=>S.sel.includes(p.id)||(S.lim&&S.sel.length&&near(p.id).m<=S.lim));M[calm?'fitBounds':'flyToBounds'](S.lim?L.latLngBounds(v.map(p=>[p.lat,p.lon])):RB(),{padding:[64,48],maxZoom:16,duration:.8})}}
+ if(d.ar){S.area=d.ar;save();draw();scrollTo(0,y);if(M)M[calm?'fitBounds':'flyToBounds'](RB(),{padding:[64,48],duration:.8})}
+ if(d.eat){S.eat=+d.eat;if(S.eat&&!Object.keys(S.br).some(x=>S.sel.includes(x)))S.br[S.sel[(S.sel.length-1)>>1]]={t:'Lunch',n:''};re()}
+ if(d.add){S.br[d.add]={t:'Coffee',n:''};re()}if(d.rm){delete S.br[d.rm];if(!S.sel.some(x=>S.br[x]))S.eat=0;re()}if(d.k){const[i,k]=d.k.split('|');S.br[i].t=k;re()}
+ if(d.w){const[t,m]=b.dataset.w.split('|');$$('.stone .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#gl').innerHTML=`<b>${t}</b> ${m}`}
+ if(d.v){const{k}=cur(),l=S.rev[k]=S.rev[k]||[];if(!l.includes(+d.v))l.push(+d.v);re()}
+
+ switch(b.id){
+ case'rome':go('pick');break;case'hm':go('home');break;case'back':go('play');break;case'toplan':go('plan');break;case'topick':case'quit':go('pick');break;case'short':S.sel=best(S.sel);S.man=0;re();break;
+ case'sug':S.sel=best(EASY[S.area||'all']);S.man=0;re();break;
+ case'make':S.run=plan(S.sel,S.ins,S.seen).flatMap(s=>S.eat&&S.br[s.p]?[s,{b:{...S.br[s.p]}}]:[s]);S.i=S.j=0;S.done={};S.h={};S.th={};S.tr={};S.rev={};go('play');break;
+ case'brk':S.run.splice(S.i+1,0,{b:{t:'Break',n:''}});S.i++;S.j=0;go('play');break;
+ case'hint':S.h[cur().k]=(S.h[cur().k]||0)+1;re();$$('.clue').pop().scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});break;
+ case'try':attempt();break;
+ case'show':case'open':win(cur().k);break;
+ case'swap':{const{s,r}=cur(),o=usable(s.p,r.inn).filter(x=>x.id!==r.id);const all=S.run.flatMap((q,i)=>(q.r||[]).map((x,j)=>i===S.i&&j===S.j?null:Rd(q.p,x)));S.tmp[s.p]=[...(S.tmp[s.p]||[]),r.id];const un=o.filter(x=>!S.tmp[s.p].includes(x.id));if(!un.length)S.tmp[s.p]=[r.id];const c=(un.length?un:o).map(x=>[cost(all.map(z=>z||x),S.seen)+Math.random(),x]).sort((a,z)=>a[0]-z[0]);s.r[S.j]=c[0][1].id;save();play();top0();break}
+
+ case'next':if(S.run[S.i].r&&S.j<S.run[S.i].r.length-1)S.j++;else if(S.i<S.run.length-1){S.i++;S.j=0}else{go('end');break}go('play');break;
+ case'again':S={...fresh(),seen:S.seen,sc:'pick'};go('pick');break;
+ }});
+const boot=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o&&o.v===2&&(o.sc!=='play'||o.run.every(s=>s.b||(P(s.p)&&s.r.every(x=>Rd(s.p,x))))))S={...fresh(),...o};S.sel=S.sel.filter(P).slice(0,MAX);draw()};
+initMap();boot()
+}
+</script></body></html>
